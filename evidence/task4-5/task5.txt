@@ -1,0 +1,68 @@
+deploy@fiotrix:~/fiotrix-project$ (for i in $(seq 9); do ./scripts/backup.sh; sleep 1; done)
+2026-12-09 15:32:41 [INFO] backup started: pg_backup_20261209_153241.dump
+pg_backup_20261209_153241.dump: OK
+2026-12-09 15:32:41 [INFO] backup ok: pg_backup_20261209_153241.dump (12K)
+2026-12-09 15:32:41 [INFO] backup finished
+2026-12-09 15:32:42 [INFO] backup started: pg_backup_20261209_153242.dump
+pg_backup_20261209_153242.dump: OK
+2026-12-09 15:32:43 [INFO] backup ok: pg_backup_20261209_153242.dump (12K)
+2026-12-09 15:32:43 [INFO] backup finished
+2026-12-09 15:32:44 [INFO] backup started: pg_backup_20261209_153244.dump
+pg_backup_20261209_153244.dump: OK
+2026-12-09 15:32:44 [INFO] backup ok: pg_backup_20261209_153244.dump (12K)
+2026-12-09 15:32:44 [INFO] backup finished
+2026-12-09 15:32:45 [INFO] backup started: pg_backup_20261209_153245.dump
+pg_backup_20261209_153245.dump: OK
+2026-12-09 15:32:46 [INFO] backup ok: pg_backup_20261209_153245.dump (12K)
+2026-12-09 15:32:46 [INFO] backup finished
+2026-12-09 15:32:47 [INFO] backup started: pg_backup_20261209_153247.dump
+pg_backup_20261209_153247.dump: OK
+2026-12-09 15:32:47 [INFO] backup ok: pg_backup_20261209_153247.dump (12K)
+2026-12-09 15:32:47 [INFO] backup finished
+2026-12-09 15:32:48 [INFO] backup started: pg_backup_20261209_153248.dump
+pg_backup_20261209_153248.dump: OK
+2026-12-09 15:32:49 [INFO] backup ok: pg_backup_20261209_153248.dump (12K)
+2026-12-09 15:32:49 [INFO] backup finished
+2026-12-09 15:32:50 [INFO] backup started: pg_backup_20261209_153250.dump
+pg_backup_20261209_153250.dump: OK
+2026-12-09 15:32:50 [INFO] backup ok: pg_backup_20261209_153250.dump (12K)
+2026-12-09 15:32:50 [INFO] deleted old backups: pg_backup_20261209_153250.dump
+2026-12-09 15:32:50 [INFO] backup finished
+2026-12-09 15:32:51 [INFO] backup started: pg_backup_20261209_153251.dump
+pg_backup_20261209_153251.dump: OK
+2026-12-09 15:32:51 [INFO] backup ok: pg_backup_20261209_153251.dump (12K)
+2026-12-09 15:32:51 [INFO] deleted old backups: pg_backup_20261209_153251.dump
+2026-12-09 15:32:51 [INFO] backup finished
+2026-12-09 15:32:52 [INFO] backup started: pg_backup_20261209_153252.dump
+pg_backup_20261209_153252.dump: OK
+2026-12-09 15:32:53 [INFO] backup ok: pg_backup_20261209_153252.dump (12K)
+2026-12-09 15:32:53 [INFO] deleted old backups: pg_backup_20261209_153252.dump
+2026-12-09 15:32:53 [INFO] backup finished
+
+
+deploy@fiotrix:~/fiotrix-project$ ls -lh backups/
+total 116K
+-rw------- 1 deploy deploy 2.2K Dec  9 15:32 backup.log
+-rw------- 1 deploy deploy  11K Dec  9 15:25 pg_backup_20261209_152546.dump
+-rw------- 1 deploy deploy   97 Dec  9 15:25 pg_backup_20261209_152546.dump.sha256
+-rw------- 1 deploy deploy  11K Dec  9 15:32 pg_backup_20261209_153241.dump
+-rw------- 1 deploy deploy   97 Dec  9 15:32 pg_backup_20261209_153241.dump.sha256
+-rw------- 1 deploy deploy  11K Dec  9 15:32 pg_backup_20261209_153242.dump
+-rw------- 1 deploy deploy   97 Dec  9 15:32 pg_backup_20261209_153242.dump.sha256
+-rw------- 1 deploy deploy  11K Dec  9 15:32 pg_backup_20261209_153244.dump
+-rw------- 1 deploy deploy   97 Dec  9 15:32 pg_backup_20261209_153244.dump.sha256
+-rw------- 1 deploy deploy  11K Dec  9 15:32 pg_backup_20261209_153245.dump
+-rw------- 1 deploy deploy   97 Dec  9 15:32 pg_backup_20261209_153245.dump.sha256
+-rw------- 1 deploy deploy  11K Dec  9 15:32 pg_backup_20261209_153247.dump
+-rw------- 1 deploy deploy   97 Dec  9 15:32 pg_backup_20261209_153247.dump.sha256
+-rw------- 1 deploy deploy  11K Dec  9 15:32 pg_backup_20261209_153248.dump
+-rw------- 1 deploy deploy   97 Dec  9 15:32 pg_backup_20261209_153248.dump.sha25
+
+deploy@fiotrix:~/fiotrix-project$ docker compose stop postgres
+[+] stop 1/1
+ ✔ Container fiotrix-project-postgres-1 Stopped                                                                                    0.3s
+
+deploy@fiotrix:~/fiotrix-project$ ./scripts/backup.sh
+2026-12-09 15:44:39 [INFO] backup started: pg_backup_20261209_154439.dump
+service "postgres" is not running
+2026-12-09 15:44:39 [ERROR] failed at line 30 (exit code 1)

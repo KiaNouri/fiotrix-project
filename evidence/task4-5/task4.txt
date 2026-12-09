@@ -1,0 +1,5 @@
+deploy@fiotrix:~/fiotrix-project$ docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM customers;"'
+ count
+-------
+  1000
+(1 row)
