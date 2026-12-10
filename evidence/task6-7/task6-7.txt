@@ -1,0 +1,114 @@
+# cronjob is set to back up every minute and transfer every 2 minute for evidence
+
+deploy@fiotrix:~/fiotrix-project$ sudo journalctl -u cron --since "5 min ago" --no-pager | tail
+Dec 10 21:52:01 fiotrix CRON[447551]: pam_unix(cron:session): session opened for user deploy(uid=1001) by deploy(uid=0)
+Dec 10 21:52:01 fiotrix CRON[447552]: pam_unix(cron:session): session opened for user deploy(uid=1001) by deploy(uid=0)
+Dec 10 21:52:01 fiotrix CRON[447553]: (deploy) CMD (/bin/bash /home/deploy/fiotrix-project/scripts/transfer.sh)
+Dec 10 21:52:01 fiotrix CRON[447554]: (deploy) CMD (/bin/bash /home/deploy/fiotrix-project/scripts/backup.sh)
+Dec 10 21:52:01 fiotrix CRON[447552]: pam_unix(cron:session): session closed for user deploy
+Dec 10 21:52:02 fiotrix CRON[447551]: pam_unix(cron:session): session closed for user deploy
+Dec 10 21:53:01 fiotrix CRON[447810]: pam_unix(cron:session): session opened for user deploy(uid=1001) by deploy(uid=0)
+Dec 10 21:53:01 fiotrix CRON[447811]: (deploy) CMD (/bin/bash /home/deploy/fiotrix-project/scripts/backup.sh)
+Dec 10 21:53:02 fiotrix CRON[447810]: pam_unix(cron:session): session closed for user deploy
+Dec 10 21:54:01 fiotrix cron[438919]: (deploy) RELOAD (crontabs/deploy)
+
+deploy@fiotrix:~/fiotrix-project$ ls -al backups/
+total 96
+drwx------ 2 deploy deploy  4096 Dec 10 21:53 .
+drwxrwxr-x 6 deploy deploy  4096 Dec 10 21:49 ..
+-rw------- 1 deploy deploy   960 Dec 10 21:53 backup.log
+-rw------- 1 deploy deploy     0 Dec 10 21:53 .lock
+-rw------- 1 deploy deploy 10774 Dec 10 21:49 pg_backup_20261210_214901.dump
+-rw------- 1 deploy deploy    97 Dec 10 21:49 pg_backup_20261210_214901.dump.sha256
+-rw------- 1 deploy deploy 10774 Dec 10 21:50 pg_backup_20261210_215001.dump
+-rw------- 1 deploy deploy    97 Dec 10 21:50 pg_backup_20261210_215001.dump.sha256
+-rw------- 1 deploy deploy 10774 Dec 10 21:51 pg_backup_20261210_215101.dump
+-rw------- 1 deploy deploy    97 Dec 10 21:51 pg_backup_20261210_215101.dump.sha256
+-rw------- 1 deploy deploy 10774 Dec 10 21:52 pg_backup_20261210_215201.dump
+-rw------- 1 deploy deploy    97 Dec 10 21:52 pg_backup_20261210_215201.dump.sha256
+-rw------- 1 deploy deploy 10774 Dec 10 21:53 pg_backup_20261210_215301.dump
+-rw------- 1 deploy deploy    97 Dec 10 21:53 pg_backup_20261210_215301.dump.sha256
+-rw------- 1 deploy deploy     0 Dec 10 21:52 .transfer.lock
+-rw------- 1 deploy deploy   862 Dec 10 21:52 transfer.log
+
+deploy@fiotrix:~/fiotrix-project$ cat backups/backup.log
+2026-12-10 21:49:01 [INFO] backup started: pg_backup_20261210_214901.dump
+2026-12-10 21:49:02 [INFO] backup ok: pg_backup_20261210_214901.dump (12K)
+2026-12-10 21:49:02 [INFO] backup finished
+2026-12-10 21:50:01 [INFO] backup started: pg_backup_20261210_215001.dump
+2026-12-10 21:50:01 [INFO] backup ok: pg_backup_20261210_215001.dump (12K)
+2026-12-10 21:50:01 [INFO] backup finished
+2026-12-10 21:51:01 [INFO] backup started: pg_backup_20261210_215101.dump
+2026-12-10 21:51:02 [INFO] backup ok: pg_backup_20261210_215101.dump (12K)
+2026-12-10 21:51:02 [INFO] backup finished
+2026-12-10 21:52:01 [INFO] backup started: pg_backup_20261210_215201.dump
+2026-12-10 21:52:01 [INFO] backup ok: pg_backup_20261210_215201.dump (12K)
+2026-12-10 21:52:01 [INFO] backup finished
+2026-12-10 21:53:01 [INFO] backup started: pg_backup_20261210_215301.dump
+2026-12-10 21:53:02 [INFO] backup ok: pg_backup_20261210_215301.dump (12K)
+2026-12-10 21:53:02 [INFO] backup finished
+
+deploy@fiotrix:~/fiotrix-project$ cat backups/transfer.log
+2026-12-10 21:50:01 [INFO] transfer started -> ExamBackup:incoming
+.d..t...... ./
+<f+++++++++ pg_backup_20261210_214901.dump
+<f+++++++++ pg_backup_20261210_215001.dump
+<f+++++++++ pg_backup_20261210_214901.dump.sha256
+<f+++++++++ pg_backup_20261210_215001.dump.sha256
+pg_backup_20261210_214901.dump: OK
+pg_backup_20261210_215001.dump: OK
+2026-12-10 21:50:02 [INFO] transfer finished and verified
+2026-12-10 21:52:01 [INFO] transfer started -> ExamBackup:incoming
+.d..t...... ./
+<f+++++++++ pg_backup_20261210_215101.dump
+<f+++++++++ pg_backup_20261210_215201.dump
+<f+++++++++ pg_backup_20261210_215101.dump.sha256
+<f+++++++++ pg_backup_20261210_215201.dump.sha256
+pg_backup_20261210_214901.dump: OK
+pg_backup_20261210_215001.dump: OK
+pg_backup_20261210_215101.dump: OK
+pg_backup_20261210_215201.dump: OK
+2026-12-10 21:52:02 [INFO] transfer finished and verified
+
+deploy@fiotrix:~/fiotrix-project$ crontab -l
+# Edit this file to introduce tasks to be run by cron.
+#
+# Each task to run has to be defined through a single line
+# indicating with different fields when the task will be run
+# and what command to run for the task
+#
+# To define the time you can provide concrete values for
+# minute (m), hour (h), day of month (dom), month (mon),
+# and day of week (dow) or use '*' in these fields (for 'any').
+#
+# Notice that tasks will be started based on the cron's system
+# daemon's notion of time and timezones.
+#
+# Output of the crontab jobs (including errors) is sent through
+# email to the user the crontab file belongs to (unless redirected).
+#
+# For example, you can run a backup of all your user accounts
+# at 5 a.m every week with:
+# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/
+#
+# For more information see the manual pages of crontab(5) and cron(8)
+#
+# m h  dom mon dow   command
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+HOME=/home/deploy
+MAILTO=""
+
+* * * * * /bin/bash /home/deploy/fiotrix-project/scripts/backup.sh
+*/2 * * * * /bin/bash /home/deploy/fiotrix-project/scripts/transfer.sh
+
+deploy@fiotrix:~/fiotrix-project$ ssh ExamBackup 'ls -lh incoming/'
+total 64K
+-rw------- 1 db-backup db-backup 11K Dec 10 21:49 pg_backup_20261210_214901.dump
+-rw------- 1 db-backup db-backup  97 Dec 10 21:49 pg_backup_20261210_214901.dump.sha256
+-rw------- 1 db-backup db-backup 11K Dec 10 21:50 pg_backup_20261210_215001.dump
+-rw------- 1 db-backup db-backup  97 Dec 10 21:50 pg_backup_20261210_215001.dump.sha256
+-rw------- 1 db-backup db-backup 11K Dec 10 21:51 pg_backup_20261210_215101.dump
+-rw------- 1 db-backup db-backup  97 Dec 10 21:51 pg_backup_20261210_215101.dump.sha256
+-rw------- 1 db-backup db-backup 11K Dec 10 21:52 pg_backup_20261210_215201.dump
+-rw------- 1 db-backup db-backup  97 Dec 10 21:52 pg_backup_20261210_215201.dump.sha256

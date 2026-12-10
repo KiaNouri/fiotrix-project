@@ -3,20 +3,26 @@ set -Eeuo pipefail
 umask 077
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+PROJECT_DIR="$(cd "$(dirname "$SCRIPT_DIR")" && pwd)"
 COMPOSE_FILE="${COMPOSE_FILE:-$PROJECT_DIR/docker-compose.yml}"
 BACKUP_DIR="${BACKUP_DIR:-$PROJECT_DIR/backups}"
 LOG_FILE="$BACKUP_DIR/backup.log"
 KEEP=7
 
 mkdir -p "$BACKUP_DIR"
+
+# redirect every stderr to the log
+exec 2> >(while IFS= read -r line; do
+    echo "$(date '+%F %T') [ERROR] $line" >> "$LOG_FILE"
+done)
+
 FILE="pg_backup_$(date +%Y%m%d_%H%M%S).dump"
 TMP="$BACKUP_DIR/.$FILE.part"
 
 # loging and error handling
 log() { echo "$(date '+%F %T') [$1] ${*:2}" | tee -a "$LOG_FILE"; }
 on_error() { log ERROR "failed at line $1 (exit code $2)"; }
-cleanup() { rm -rf "$TMP"; }
+cleanup() { rm -f "$TMP"; }
 
 trap 'on_error $LINENO $?' ERR
 trap cleanup EXIT
@@ -45,13 +51,11 @@ mv "$TMP" "$BACKUP_DIR/$FILE"
 log INFO "backup ok: $FILE ($(du -h "$BACKUP_DIR/$FILE" | cut -f1))"
 
 # keep only $KEEP backups. remove the rest with their checksums.
-backups=("$BACKUP_DIR"/pg_backup_*.dump)
-if (( ${#backups[@]} > KEEP )) && [ -e "${backups[0]}" ]; then
-    old=("${backups[@]:KEEP}")
-    for f in "${old[@]}"; do
-        rm -f -- "$f" "$f.sha256"
-        log INFO "deleted old backups: $(basename "$f")"
-    done
-fi
+mapfile -t old < <(ls -1t "$BACKUP_DIR"/pg_backup_*.dump | \
+    tail -n +$((KEEP + 1)))
+for f in "${old[@]}"; do
+    rm -f -- "$f" "$f.sha256"
+    log INFO "deleted old backup: $(basename "$f")"
+done
 
 log INFO "backup finished"
