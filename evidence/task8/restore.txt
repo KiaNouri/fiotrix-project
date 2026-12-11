@@ -1,0 +1,29 @@
+deploy@fiotrix:~/fiotrix-project$ sudo ls -la /home/db-backup/incoming/
+total 40
+drwx------ 2 db-backup db-backup  4096 Dec 11 14:26 .
+drwxr-x--- 5 db-backup db-backup  4096 Dec 10 15:42 ..
+-rw------- 1 db-backup db-backup 10774 Dec 11 02:00 pg_backup_20261211_020001.dump
+-rw------- 1 db-backup db-backup    97 Dec 11 02:00 pg_backup_20261211_020001.dump.sha256
+-rw------- 1 db-backup db-backup 10774 Dec 11 14:26 pg_backup_20261211_142651.dump
+-rw------- 1 db-backup db-backup    97 Dec 11 14:26 pg_backup_20261211_142651.dump.sha256
+
+deploy@fiotrix:~/fiotrix-project$ ./restore.sh pg_backup_20261211_020001.dump
+2026-12-11 20:18:34 [INFO] restore test started: pg_backup_20261211_020001.dump
+pg_backup_20261211_020001.dump: OK
+2026-12-11 20:18:37 [INFO] SUCCESS: customers has 1000 rows (expected 1000) in 3s
+
+deploy@fiotrix:~/fiotrix-project$ ./restore.sh pg_backup_20261210_020001.dump
+2026-12-11 20:35:41 [INFO] restore test started: pg_backup_20261210_020001.dump
+[sudo] password for deploy:
+2026-12-11 20:35:50 [ERROR] failed at line 45 (exit code 1)
+
+deploy@fiotrix:~/fiotrix-project$ cat ~/restore.log
+2026-12-11 20:18:34 [INFO] restore test started: pg_backup_20261211_020001.dump
+2026-12-11 20:18:37 [INFO] SUCCESS: customers has 1000 rows (expected 1000) in 3s
+2026-12-11 20:35:41 [INFO] restore test started: pg_backup_20261210_020001.dump
+2026-12-11 20:35:50 [ERROR] cp: cannot stat '/home/db-backup/incoming/pg_backup_20261210_020001.dump': No such file or directory
+2026-12-11 20:35:50 [ERROR] failed at line 45 (exit code 1)
+2026-12-11 20:35:50 [ERROR] cp: cannot stat '/home/db-backup/incoming/pg_backup_20261210_020001.dump.sha256': No such file or directory
+
+deploy@fiotrix:~/fiotrix-project$ docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES

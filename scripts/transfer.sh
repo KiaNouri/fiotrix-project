@@ -21,7 +21,7 @@ flock -n 9 || { log ERROR "another transfer is already running"; exit 1; }
 # check if backups exist for transfer
 shopt -s nullglob
 dumps=("$BACKUP_DIR"/pg_backup_*.dump)
-[ "${#dumps}" -gt 0 ] || { log ERROR "no backups found in $BACKUP_DIR"; exit 1; }
+[ "${#dumps[@]}" -gt 0 ] || { log ERROR "no backups found in $BACKUP_DIR"; exit 1; }
 
 # set up rsync command in send()
 send() {
